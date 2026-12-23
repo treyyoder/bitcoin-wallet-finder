@@ -3,6 +3,8 @@ plugins {
 }
 
 repositories {
+    // Google's mirror of Maven Central, which limits requests from shared build servers
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
 }
 
