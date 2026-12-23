@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-and-tag:
-    runs-on: self-hosted  # Or "ubuntu-latest" if using GitHub-hosted runners
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code

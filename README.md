@@ -40,4 +40,17 @@ All of these are approximations, do your own math.
 tl;dr
 You'll never find a wallet with coin in it.
 
+Running it
+---------------------------
+Needs Java 25, or just Docker:
+
+```
+./gradlew run
+```
+
+```
+docker build -t bitcoin-wallet-finder .
+docker run --rm bitcoin-wallet-finder
+```
+
 Credits to [https://blockchain.info](https://blockchain.info/), Google for the Base58 encoder, and https://en.wikipedia.org/wiki/RIPEMD
