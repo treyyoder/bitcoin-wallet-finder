@@ -28,11 +28,11 @@ public class Application {
         String privateKey = getPrivateKey(pair);
         String publicKey = getPublicKey(pair);
 
-        String json = new JSONObject(
+        JSONObject json = new JSONObject(
             IOUtils.toString(new URL("https://blockchain.info/balance?active=" + publicKey),
-                Charset.forName("UTF-8"))).toString();
+                Charset.forName("UTF-8")));
 
-        if (!json.contains("{\"final_balance\":0,\"n_tx\":0,\"total_received\":0}")) { // Good luck!
+        if (json.getJSONObject(publicKey).getLong("final_balance") > 0) { // Good luck!
           System.out.println("Private Key: " + privateKey);
           System.out.println("Public Key: " + publicKey);
           System.out.println(json);
@@ -77,7 +77,7 @@ public class Application {
     String bcPub = "04" + sx + sy;
 
     byte[] bcPubBA = new byte[bcPub.length() / 2];
-    for (int i = 0; i < bcPub.length() / 2; i += 2)
+    for (int i = 0; i < bcPub.length(); i += 2)
       bcPubBA[i / 2] = (byte) ((Character.digit(bcPub.charAt(i), 16) << 4)
           + Character.digit(bcPub.charAt(i + 1), 16));
 
