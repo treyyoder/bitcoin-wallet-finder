@@ -4,3 +4,5 @@
 # These are explicitly windows files and should use crlf
 *.bat           text eol=crlf
 
+# Shell scripts must keep lf, or they fail in the Linux image build
+gradlew         text eol=lf

@@ -1,6 +1,6 @@
 package btc.wallet.finder;
 
-import java.net.URL;
+import java.net.URI;
 import java.nio.charset.Charset;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -17,19 +17,22 @@ import org.json.JSONObject;
 
 public class Application {
 
-  public static void main(String[] args) {
+  static {
+    // Java 16+ dropped secp256k1 from its built-in EC provider, so Bouncy Castle supplies it
+    Security.addProvider(new BouncyCastleProvider());
+  }
+
+  public static void main(String[] args) throws InterruptedException {
 
     long count = 0;
     while (true) {
       try {
-        Security.addProvider(new BouncyCastleProvider());
-
         KeyPair pair = generateKeys();
         String privateKey = getPrivateKey(pair);
         String publicKey = getPublicKey(pair);
 
         JSONObject json = new JSONObject(
-            IOUtils.toString(new URL("https://blockchain.info/balance?active=" + publicKey),
+            IOUtils.toString(URI.create("https://blockchain.info/balance?active=" + publicKey).toURL(),
                 Charset.forName("UTF-8")));
 
         if (json.getJSONObject(publicKey).getLong("final_balance") > 0) { // Good luck!
@@ -37,32 +40,23 @@ public class Application {
           System.out.println("Public Key: " + publicKey);
           System.out.println(json);
         }
-        // Trying not get busted by blockchain.info
-        Thread.sleep(500);
       } catch (Exception e) {
         e.printStackTrace();
       }
+      // Trying not get busted by blockchain.info
+      Thread.sleep(500);
       System.out.println(++count);
     }
   }
 
   public static KeyPair generateKeys() throws Exception {
-    KeyPairGenerator g = KeyPairGenerator.getInstance("EC");
+    KeyPairGenerator g = KeyPairGenerator.getInstance("EC", "BC");
     g.initialize(new ECGenParameterSpec("secp256k1"));
     return g.generateKeyPair();
   }
 
   private static String adjustTo64(String kp) {
-    switch (kp.length()) {
-      case 62:
-        return "00" + kp;
-      case 63:
-        return "0" + kp;
-      case 64:
-        return kp;
-      default:
-        throw new IllegalArgumentException("Invalid Key Found: " + kp);
-    }
+    return "0".repeat(64 - kp.length()) + kp;
   }
 
   public static String getPrivateKey(KeyPair pair) {
